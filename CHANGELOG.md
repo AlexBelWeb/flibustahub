@@ -89,6 +89,9 @@ Conventions:
 
 ### Fixed
 
+- The book panel keeps the same height while a cover loads, whether the picture arrives, the book has no cover, or the archive cannot be read. The cover stays in a 2:3 frame.
+- Book titles in the side panel and on the home screen are larger than a page heading.
+- With visual effects turned off, cards, dialogs and the book panel keep an edge that stays visible against the background.
 - Right after the application is forced to quit, a brief database lock on the next start is retried before a disk error is shown.
 - Closing the application and opening it again straight away no longer leaves nothing running. The new launch waits until the catalog is free, or offers Retry if shutdown is still in progress.
 - If the catalog is still closing when shutdown runs out of time, a new launch does not open the database until that process has exited.

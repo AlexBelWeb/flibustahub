@@ -40,8 +40,17 @@ const annotation = ref('')
 const annError = ref('')
 const annSlow = ref(false)
 const bodyRef = ref<HTMLElement | null>(null)
+const loadingVisible = ref(false)
 let annTimer: ReturnType<typeof setTimeout> | null = null
+let loadingTimer: ReturnType<typeof setTimeout> | null = null
 let loadGen = 0
+
+const listStatus = computed(() => {
+  if (props.drawer && status.value === 'loading' && !loadingVisible.value) {
+    return 'ready'
+  }
+  return status.value
+})
 
 const title = computed(() =>
   details.value && !isBlankTitle(details.value.title) ? details.value.title : t('catalog.untitled'),
@@ -162,10 +171,12 @@ async function load() {
     return
   }
   status.value = 'loading'
+  details.value = null
   error.value = ''
   annotation.value = ''
   annStatus.value = 'idle'
   clearAnnTimer()
+  armLoadingDelay()
   try {
     const next = await window.go.handlers.App.GetWorkDetails(props.workId)
     if (gen !== loadGen) {
@@ -245,8 +256,30 @@ function onShortcut(event: KeyboardEvent) {
 onUnmounted(() => {
   loadGen += 1
   clearAnnTimer()
+  if (loadingTimer) {
+    clearTimeout(loadingTimer)
+  }
   window.removeEventListener('keydown', onShortcut)
 })
+
+function armLoadingDelay() {
+  if (loadingTimer) {
+    clearTimeout(loadingTimer)
+    loadingTimer = null
+  }
+  if (!props.drawer || status.value !== 'loading') {
+    loadingVisible.value = false
+    return
+  }
+  loadingVisible.value = false
+  loadingTimer = setTimeout(() => {
+    if (status.value === 'loading') {
+      loadingVisible.value = true
+    }
+  }, 150)
+}
+
+watch(status, armLoadingDelay)
 
 onMounted(() => {
   window.addEventListener('keydown', onShortcut)
@@ -267,12 +300,29 @@ watch(
 
 <template>
   <ListState
-    :status="status"
+    :status="listStatus"
     :empty-text="t('common.notFound')"
     :error-text="error || t('list.error')"
     class="flex min-h-0 flex-1 flex-col"
     @retry="load"
   >
+    <template v-if="drawer" #loading>
+      <div class="flex min-h-0 flex-1 flex-col">
+        <header class="flex shrink-0 items-start gap-4 px-6 py-4">
+          <div class="grid min-w-0 flex-1 gap-2">
+            <Skeleton class="h-[2.7rem] w-4/5" />
+            <Skeleton class="h-5 w-2/5" />
+          </div>
+        </header>
+        <div class="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4">
+          <div class="cover-frame">
+            <Skeleton class="h-full w-full rounded-none" />
+          </div>
+          <Skeleton class="h-4 w-1/2" />
+          <Skeleton class="h-4 w-2/3" />
+        </div>
+      </div>
+    </template>
     <article
       v-if="details"
       class="flex min-h-0 flex-1 flex-col"
@@ -354,7 +404,7 @@ watch(
           </p>
         </header>
 
-        <div v-if="drawer" class="mx-auto aspect-[2/3] w-[58%] shrink-0 overflow-hidden rounded-xl">
+        <div v-if="drawer" class="cover-frame">
           <BookCover
             :work="details"
             prio="open"
