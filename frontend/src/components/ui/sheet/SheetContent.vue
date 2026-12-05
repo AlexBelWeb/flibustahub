@@ -33,15 +33,16 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
 <template>
   <DialogPortal>
-    <DialogOverlay class="fixed inset-0 z-50 bg-black/80" />
+    <DialogOverlay class="fixed inset-0 z-50 bg-scrim" />
     <DialogContent
       v-bind="{ ...forwarded, ...$attrs }"
-      :class="cn(sheetVariants({ side: props.side }), props.class)"
+      :data-side="props.side"
+      :class="cn('motion-sheet sheet-edge', sheetVariants({ side: props.side }), props.class)"
     >
       <slot />
       <DialogClose
         v-if="!props.hideClose"
-        class="absolute top-4 right-4 rounded-sm opacity-70 hover:opacity-100"
+        class="absolute top-4 right-4 rounded-md opacity-70 hover:opacity-100"
         :aria-label="t('common.dismiss')"
       >
         <X class="size-4" />

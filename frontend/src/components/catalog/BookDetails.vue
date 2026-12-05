@@ -4,6 +4,8 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { X } from '@lucide/vue'
 import BookCover from '@/components/catalog/BookCover.vue'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import BookActions from '@/components/catalog/BookActions.vue'
 import ListState from '@/components/catalog/ListState.vue'
 import WantButton from '@/components/catalog/WantButton.vue'
@@ -18,7 +20,7 @@ import { errorMessage } from '@/i18n/errors'
 import { parseBackendError } from '@/lib/backend-error'
 import { formatBytes, formatDate, formatFiles, languageName } from '@/lib/format'
 import { ratingFromShortcut } from '@/lib/rating'
-import { isBlankTitle, isUnknownAuthor } from '@/lib/work'
+import { coverTint, isBlankTitle, isUnknownAuthor, visibleSeriesNo } from '@/lib/work'
 import type { ListStatus } from '@/stores/catalog'
 import { usePersonalStore } from '@/stores/personal'
 import type { Author, WorkDetails, WorkEdition } from '@/types/catalog'
@@ -45,6 +47,9 @@ let loadGen = 0
 
 const title = computed(() =>
   details.value && !isBlankTitle(details.value.title) ? details.value.title : t('catalog.untitled'),
+)
+const tint = computed(() =>
+  details.value ? coverTint(details.value.workKey || String(details.value.id)) : 'transparent',
 )
 const preferredId = computed(() => {
   const work = details.value
@@ -159,6 +164,7 @@ async function load() {
     return
   }
   status.value = 'loading'
+  details.value = null
   error.value = ''
   annotation.value = ''
   annStatus.value = 'idle'
@@ -270,6 +276,46 @@ watch(
     class="flex min-h-0 flex-1 flex-col"
     @retry="load"
   >
+    <template #loading>
+      <div v-if="drawer" class="flex min-h-0 flex-1 flex-col">
+        <header class="flex shrink-0 items-start gap-4 px-6 py-4">
+          <div class="grid min-w-0 flex-1 gap-2">
+            <h1 class="type-hero relative" aria-hidden="true">
+              <span class="invisible">&nbsp;</span>
+              <Skeleton class="absolute inset-y-0 left-0 w-4/5" />
+            </h1>
+            <Skeleton class="h-5 w-2/5" />
+          </div>
+        </header>
+        <div class="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4">
+          <div class="cover-frame">
+            <Skeleton class="h-full w-full rounded-none" />
+          </div>
+          <Skeleton class="h-4 w-1/2" />
+          <Skeleton class="h-4 w-2/3" />
+        </div>
+      </div>
+      <div
+        v-else
+        class="grid gap-6 lg:grid-cols-[minmax(280px,320px)_minmax(0,1fr)] lg:items-start"
+      >
+        <div
+          class="relative mx-auto aspect-[2/3] h-auto w-full max-h-80 max-w-[320px] overflow-hidden rounded-xl lg:mx-0 lg:max-h-none"
+        >
+          <Skeleton class="absolute inset-0 h-full rounded-xl" />
+        </div>
+        <div class="grid content-start gap-4">
+          <header class="grid gap-2 rounded-lg px-4 py-3">
+            <Skeleton class="h-9 w-2/3" />
+            <Skeleton class="h-6 w-1/3" />
+          </header>
+          <Skeleton class="h-4 w-1/2" />
+          <Skeleton class="h-4 w-full" />
+          <Skeleton class="h-4 w-5/6" />
+          <Skeleton class="h-4 w-2/3" />
+        </div>
+      </div>
+    </template>
     <article
       v-if="details"
       class="flex min-h-0 flex-1 flex-col"
@@ -281,10 +327,11 @@ watch(
     >
       <header
         v-if="drawer"
-        class="flex shrink-0 items-start gap-4 border-b border-border bg-background px-6 py-4"
+        class="flex shrink-0 items-start gap-4 px-6 py-4"
+        :style="{ background: tint }"
       >
         <div class="grid min-w-0 flex-1 gap-2">
-          <h1 class="font-display text-2xl font-semibold">{{ title }}</h1>
+          <h1 class="type-hero">{{ title }}</h1>
           <p v-if="namedAuthors.length === 0" class="text-muted-foreground">
             {{ t('catalog.unknownAuthor') }}
           </p>
@@ -300,7 +347,7 @@ watch(
           </p>
         </div>
         <SheetClose
-          class="mt-1 shrink-0 rounded-sm opacity-70 hover:opacity-100"
+          class="mt-1 shrink-0 rounded-md opacity-70 hover:opacity-100"
           :aria-label="t('common.dismiss')"
         >
           <X class="size-4" />
@@ -329,8 +376,12 @@ watch(
             : 'grid gap-6 content-start'
         "
       >
-        <header v-if="!drawer" class="grid gap-2">
-          <h1 class="font-display text-3xl font-semibold sm:text-4xl">{{ title }}</h1>
+        <header
+          v-if="!drawer"
+          class="grid gap-2 rounded-lg px-4 py-3"
+          :style="{ background: tint }"
+        >
+          <h1 class="type-page">{{ title }}</h1>
           <p v-if="namedAuthors.length === 0" class="text-lg text-muted-foreground">
             {{ t('catalog.unknownAuthor') }}
           </p>
@@ -346,7 +397,7 @@ watch(
           </p>
         </header>
 
-        <div v-if="drawer" class="mx-auto aspect-[2/3] w-[58%] shrink-0 overflow-hidden rounded-xl">
+        <div v-if="drawer" class="cover-frame">
           <BookCover
             :work="details"
             prio="open"
@@ -356,36 +407,33 @@ watch(
           />
         </div>
 
-        <p v-if="facts" class="text-sm text-muted-foreground tabular-nums">{{ facts }}</p>
-
-        <div v-if="details.series || details.genres?.length" class="flex flex-wrap gap-2">
+        <p v-if="details.series" class="text-sm">
           <RouterLink
-            v-if="details.series && details.seriesId"
+            v-if="details.seriesId"
             :to="{ name: 'seriesDetail', params: { seriesId: String(details.seriesId) } }"
-            class="rounded-full border border-border px-3 py-1 text-sm"
+            class="underline-offset-4 hover:underline"
           >
             {{ details.series }}
-            <span v-if="details.seriesNo">{{
-              t('catalog.seriesNo', { n: details.seriesNo })
+            <span v-if="visibleSeriesNo(details.seriesNo)">{{
+              t('catalog.seriesNo', { n: visibleSeriesNo(details.seriesNo) })
             }}</span>
           </RouterLink>
-          <span
-            v-else-if="details.series"
-            class="rounded-full border border-border px-3 py-1 text-sm"
-          >
+          <span v-else>
             {{ details.series }}
-            <span v-if="details.seriesNo">{{
-              t('catalog.seriesNo', { n: details.seriesNo })
+            <span v-if="visibleSeriesNo(details.seriesNo)">{{
+              t('catalog.seriesNo', { n: visibleSeriesNo(details.seriesNo) })
             }}</span>
           </span>
-          <RouterLink
-            v-for="genre in details.genres"
-            :key="genre.id"
-            :to="{ name: 'genre', params: { genreId: String(genre.id) } }"
-            class="rounded-full border border-border px-3 py-1 text-sm"
-          >
-            {{ genre.nameRu }}
-          </RouterLink>
+        </p>
+
+        <p v-if="facts" class="text-sm text-library tabular-nums">{{ facts }}</p>
+
+        <div v-if="details.genres?.length" class="flex flex-wrap gap-2">
+          <Badge v-for="genre in details.genres" :key="genre.id" as-child variant="outline">
+            <RouterLink :to="{ name: 'genre', params: { genreId: String(genre.id) } }">
+              {{ genre.nameRu }}
+            </RouterLink>
+          </Badge>
         </div>
 
         <div
@@ -394,7 +442,7 @@ watch(
         >
           <Tooltip v-if="details.librate">
             <TooltipTrigger as-child>
-              <Badge variant="muted" class="px-3 py-1 text-sm tabular-nums" tabindex="0">
+              <Badge variant="library" class="px-3 py-1 text-sm tabular-nums" tabindex="0">
                 {{ t('catalog.librate', { n: details.librate }) }}
               </Badge>
             </TooltipTrigger>
@@ -402,12 +450,12 @@ watch(
           </Tooltip>
           <Badge
             v-if="drawer && details.editionCount > 1"
-            variant="secondary"
+            variant="library"
             class="px-3 py-1 text-sm tabular-nums"
           >
             {{ filesLabel }}
           </Badge>
-          <Badge v-if="!details.hasFile" variant="muted" class="px-3 py-1 text-sm">
+          <Badge v-if="!details.hasFile" variant="warning" class="px-3 py-1 text-sm">
             {{ t('catalog.ghost') }}
           </Badge>
         </div>
@@ -420,18 +468,25 @@ watch(
         </div>
 
         <section class="grid gap-2">
-          <h2 class="font-display text-lg font-medium">{{ t('book.annotation') }}</h2>
-          <div v-if="annStatus === 'loading' && !annSlow" class="grid gap-2" aria-busy="true">
+          <h2 class="type-subsection">{{ t('book.annotation') }}</h2>
+          <div v-if="annStatus === 'loading' && !annSlow" class="min-h-16" aria-busy="true">
             <span class="sr-only">{{ t('common.loading') }}</span>
-            <Skeleton class="h-4 w-full" />
-            <Skeleton class="h-4 w-5/6" />
-            <Skeleton class="h-4 w-2/3" />
+            <RevealAfter>
+              <div class="grid gap-2">
+                <Skeleton class="h-4 w-full" />
+                <Skeleton class="h-4 w-5/6" />
+                <Skeleton class="h-4 w-2/3" />
+              </div>
+            </RevealAfter>
           </div>
           <p v-else-if="annStatus === 'loading' && annSlow" class="text-sm text-muted-foreground">
             {{ t('book.readingDisk') }}
           </p>
-          <div v-else-if="annStatus === 'error'" class="rounded-xl border border-border p-4">
-            <p class="mb-3">{{ annError || t('book.annotationError') }}</p>
+          <StatusNote
+            v-else-if="annStatus === 'error'"
+            tone="error"
+            :text="annError || t('book.annotationError')"
+          >
             <Button
               variant="outline"
               size="sm"
@@ -439,15 +494,13 @@ watch(
             >
               {{ t('common.retry') }}
             </Button>
-          </div>
-          <p v-else-if="annStatus === 'empty'" class="text-muted-foreground">
-            {{ t('book.annotationEmpty') }}
-          </p>
+          </StatusNote>
+          <StatusNote v-else-if="annStatus === 'empty'" :text="t('book.annotationEmpty')" />
           <p v-else class="whitespace-pre-wrap text-sm leading-relaxed">{{ annotation }}</p>
         </section>
 
         <section v-if="!drawer && (details.editions?.length ?? 0) > 1" class="grid gap-2">
-          <h2 class="font-display text-lg font-medium">{{ t('book.editions') }}</h2>
+          <h2 class="type-subsection">{{ t('book.editions') }}</h2>
           <ul class="grid gap-2 text-sm text-muted-foreground">
             <li
               v-for="ed in details.editions"
@@ -457,8 +510,8 @@ watch(
               :class="ed.preferred ? 'bg-muted/60 text-foreground' : ''"
             >
               <div class="grid min-w-0 gap-1">
-                <p v-if="editionExt(ed)" class="text-foreground">{{ editionExt(ed) }}</p>
-                <p>{{ editionLine(ed) }}</p>
+                <p v-if="editionExt(ed)" class="text-library">{{ editionExt(ed) }}</p>
+                <p class="text-library">{{ editionLine(ed) }}</p>
                 <Badge v-if="ed.preferred" variant="secondary" class="w-fit">{{
                   t('book.default')
                 }}</Badge>

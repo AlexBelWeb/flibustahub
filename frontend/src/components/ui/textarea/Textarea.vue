@@ -17,7 +17,7 @@ const emit = defineEmits<{
 const el = ref<HTMLTextAreaElement | null>(null)
 const classes = computed(() =>
   cn(
-    'flex min-h-24 w-full resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+    'flex min-h-24 w-full resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
     props.class,
   ),
 )

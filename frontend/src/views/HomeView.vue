@@ -3,8 +3,10 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HomeCarousel from '@/components/catalog/HomeCarousel.vue'
 import HomeHero from '@/components/catalog/HomeHero.vue'
+import HomeSkeleton from '@/components/catalog/HomeSkeleton.vue'
 import HomeTags from '@/components/catalog/HomeTags.vue'
 import ListState from '@/components/catalog/ListState.vue'
+import { consumeHomeRevealDelay } from '@/lib/skeleton-handoff'
 import WorkCard from '@/components/catalog/WorkCard.vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -17,6 +19,7 @@ import { useCatalogStore, type ListStatus } from '@/stores/catalog'
 import { useUiStore } from '@/stores/ui'
 import type { Work } from '@/types/catalog'
 
+const revealDelay = ref(consumeHomeRevealDelay())
 const { t, locale } = useI18n()
 const catalog = useCatalogStore()
 const ui = useUiStore()
@@ -147,7 +150,10 @@ watch(emptyCatalog, (empty) => {
 onMounted(() => {
   if (catalog.homeStatus === 'idle' || catalog.homeStatus === 'error') {
     void load()
-  } else if (catalog.homeStatus === 'ready') {
+    return
+  }
+  revealDelay.value = 150
+  if (catalog.homeStatus === 'ready') {
     applyCarousels()
   } else if (emptyCatalog.value && !ui.onboardingDismissed) {
     ui.openOnboarding()
@@ -169,6 +175,9 @@ watch(
     if (status === 'idle') {
       void load()
     }
+    if (status !== 'loading') {
+      revealDelay.value = 150
+    }
   },
 )
 </script>
@@ -178,6 +187,7 @@ watch(
     <ListState
       class="min-w-0 flex-none"
       :status="catalog.homeStatus"
+      :reveal-delay="revealDelay"
       :empty-text="t('home.emptyTitle')"
       :error-text="
         catalog.homeError
@@ -186,11 +196,11 @@ watch(
       "
       @retry="load"
     >
+      <template #loading>
+        <HomeSkeleton />
+      </template>
       <template #empty>
-        <p class="mt-2 text-muted-foreground">{{ t('home.emptyBody') }}</p>
-        <Button class="mt-4 w-fit" @click="ui.openOnboarding()">{{
-          t('home.continueSetup')
-        }}</Button>
+        <Button class="w-fit" @click="ui.openOnboarding()">{{ t('home.continueSetup') }}</Button>
       </template>
 
       <div class="grid min-w-0 gap-6 pb-12">
@@ -199,15 +209,15 @@ watch(
         <section class="grid min-w-0 gap-4 sm:grid-cols-2 md:grid-cols-4">
           <Card class="p-6 backdrop-panel">
             <p class="text-sm text-muted-foreground">{{ t('home.books') }}</p>
-            <p class="mt-2 font-display text-4xl tabular-nums">{{ books }}</p>
+            <p class="mt-2 text-hero font-semibold tabular-nums">{{ books }}</p>
           </Card>
           <Card class="p-6 backdrop-panel">
             <p class="text-sm text-muted-foreground">{{ t('home.authors') }}</p>
-            <p class="mt-2 font-display text-4xl tabular-nums">{{ authors }}</p>
+            <p class="mt-2 text-hero font-semibold tabular-nums">{{ authors }}</p>
           </Card>
           <Card class="p-6 backdrop-panel">
             <p class="text-sm text-muted-foreground">{{ t('home.series') }}</p>
-            <p class="mt-2 font-display text-4xl tabular-nums">{{ series }}</p>
+            <p class="mt-2 text-hero font-semibold tabular-nums">{{ series }}</p>
           </Card>
           <Card class="min-w-0 p-6 backdrop-panel">
             <p class="text-sm text-muted-foreground">{{ t('home.lastImport') }}</p>
@@ -216,13 +226,13 @@ watch(
                 <div class="mt-2 grid min-w-0 gap-2">
                   <p
                     v-if="importWhen"
-                    class="font-display text-2xl leading-none tabular-nums tracking-tight"
+                    class="text-section leading-none font-semibold tabular-nums tracking-tight"
                   >
                     {{ importWhen }}
                   </p>
                   <p
                     v-if="importVersion"
-                    class="font-display text-2xl leading-none tabular-nums tracking-tight"
+                    class="text-section leading-none font-semibold tabular-nums tracking-tight"
                   >
                     {{ importVersion }}
                   </p>
@@ -251,10 +261,7 @@ watch(
             :key="work.id"
             class="flex basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/6"
           >
-            <WorkCard
-              :work="work"
-              class="h-full w-full flex-1 transition-transform duration-200 hover:-translate-y-0.5"
-            />
+            <WorkCard :work="work" class="h-full w-full flex-1" />
           </CarouselItem>
         </HomeCarousel>
 
@@ -272,10 +279,7 @@ watch(
             :key="work.id"
             class="flex basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/6"
           >
-            <WorkCard
-              :work="work"
-              class="h-full w-full flex-1 transition-transform duration-200 hover:-translate-y-0.5"
-            />
+            <WorkCard :work="work" class="h-full w-full flex-1" />
           </CarouselItem>
         </HomeCarousel>
       </div>

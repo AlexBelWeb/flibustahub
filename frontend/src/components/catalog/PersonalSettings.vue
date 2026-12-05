@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ListState from '@/components/catalog/ListState.vue'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/i18n/errors'
@@ -160,25 +162,33 @@ function noteField(field: string) {
 </script>
 
 <template>
-  <section class="rounded-2xl border border-border bg-card/80 p-6 backdrop-panel">
-    <h2 class="font-display text-xl font-medium">{{ t('settings.personal.title') }}</h2>
+  <section class="elevate rounded-xl bg-card/80 p-6 backdrop-panel">
+    <h2 class="type-section">{{ t('settings.personal.title') }}</h2>
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.personal.lead') }}</p>
 
-    <div v-if="personal.snapshotStatus === 'loading'" class="mt-4 grid gap-2" aria-busy="true">
+    <div v-if="personal.snapshotStatus === 'loading'" class="mt-4" aria-busy="true">
       <span class="sr-only">{{ t('common.loading') }}</span>
-      <Skeleton class="h-6 w-1/2" />
-      <Skeleton class="h-4 w-2/3" />
+      <RevealAfter>
+        <div class="grid gap-2">
+          <Skeleton class="h-6 w-1/2" />
+          <Skeleton class="h-4 w-2/3" />
+        </div>
+      </RevealAfter>
     </div>
-    <div v-else-if="personal.snapshotStatus === 'error'" class="mt-4">
-      <p class="mb-3">{{ personal.snapshotError || t('list.error') }}</p>
+    <StatusNote
+      v-else-if="personal.snapshotStatus === 'error'"
+      class="mt-4"
+      tone="error"
+      :text="personal.snapshotError || t('list.error')"
+    >
       <Button variant="outline" size="sm" @click="personal.loadSnapshot()">{{
         t('common.retry')
       }}</Button>
-    </div>
+    </StatusNote>
     <dl v-else class="mt-4 grid gap-2 text-sm">
       <div>
         <dt class="text-muted-foreground">{{ t('settings.personal.unsyncedLabel') }}</dt>
-        <dd class="tabular-nums">
+        <dd class="text-primary tabular-nums">
           {{
             t('settings.personal.unsynced', personal.snapshot.unsyncedCount, {
               n: personal.snapshot.unsyncedCount,
@@ -217,7 +227,7 @@ function noteField(field: string) {
     </p>
 
     <div v-if="importPath" class="mt-8 grid gap-4">
-      <h3 class="font-display text-lg font-medium">{{ t('settings.personal.previewTitle') }}</h3>
+      <h3 class="type-subsection">{{ t('settings.personal.previewTitle') }}</h3>
       <p class="font-mono text-xs break-all text-muted-foreground">{{ importPath }}</p>
       <ListState
         class="flex-none"
@@ -226,6 +236,14 @@ function noteField(field: string) {
         :error-text="previewError || t('list.error')"
         @retry="loadPreview"
       >
+        <template #loading>
+          <div class="grid gap-2">
+            <Skeleton class="h-5 w-40" />
+            <Skeleton class="h-5 w-48" />
+            <Skeleton class="h-5 w-36" />
+            <Skeleton class="h-5 w-32" />
+          </div>
+        </template>
         <div v-if="preview" class="grid gap-2 text-sm">
           <p class="tabular-nums">
             {{ t('settings.personal.applied', preview.applied, { n: preview.applied }) }}
@@ -261,7 +279,7 @@ function noteField(field: string) {
     </div>
 
     <div v-if="applied" class="mt-8 grid gap-2 text-sm">
-      <h3 class="font-display text-lg font-medium">{{ t('settings.personal.reportTitle') }}</h3>
+      <h3 class="type-subsection">{{ t('settings.personal.reportTitle') }}</h3>
       <p class="tabular-nums">
         {{ t('settings.personal.applied', applied.applied, { n: applied.applied }) }}
       </p>
@@ -285,11 +303,11 @@ function noteField(field: string) {
 
   <AlertDialogRoot :open="confirmOpen" @update:open="confirmOpen = $event">
     <AlertDialogPortal>
-      <AlertDialogOverlay class="fixed inset-0 z-[90] bg-black/50" />
+      <AlertDialogOverlay class="fixed inset-0 z-[90] bg-scrim" />
       <AlertDialogContent
-        class="fixed top-1/2 left-1/2 z-[91] w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-6 shadow-lg"
+        class="fixed top-1/2 left-1/2 z-[91] w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl dialog-surface p-6"
       >
-        <AlertDialogTitle class="font-display text-lg">{{
+        <AlertDialogTitle class="type-section">{{
           t('settings.personal.confirmTitle')
         }}</AlertDialogTitle>
         <AlertDialogDescription class="mt-2 text-sm text-muted-foreground">

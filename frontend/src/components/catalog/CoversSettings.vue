@@ -2,7 +2,11 @@
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Progress } from '@/components/ui/progress'
 import { errorMessage } from '@/i18n/errors'
 import { parseBackendError } from '@/lib/backend-error'
 import { useCoversStore } from '@/stores/covers'
@@ -74,17 +78,30 @@ async function clearCache() {
 </script>
 
 <template>
-  <section class="mt-8 rounded-2xl border border-border bg-card/80 p-6 backdrop-panel">
-    <h2 class="font-display text-xl font-medium">{{ t('settings.covers.title') }}</h2>
+  <section class="mt-8 elevate rounded-xl bg-card/80 p-6 backdrop-panel">
+    <h2 class="type-section">{{ t('settings.covers.title') }}</h2>
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.covers.lead') }}</p>
 
     <div v-if="previewStatus === 'loading'" class="mt-4" aria-busy="true">
-      <p>{{ t('common.loading') }}</p>
+      <span class="sr-only">{{ t('common.loading') }}</span>
+      <RevealAfter>
+        <div class="grid gap-4">
+          <Skeleton class="h-5 w-64" />
+          <div class="flex gap-2">
+            <Skeleton class="h-9 w-40" />
+            <Skeleton class="h-9 w-36" />
+          </div>
+        </div>
+      </RevealAfter>
     </div>
-    <div v-else-if="previewStatus === 'error'" class="mt-4">
-      <p class="mb-3">{{ previewError || t('list.error') }}</p>
+    <StatusNote
+      v-else-if="previewStatus === 'error'"
+      class="mt-4"
+      tone="error"
+      :text="previewError || t('list.error')"
+    >
       <Button variant="outline" @click="loadPreview">{{ t('common.retry') }}</Button>
-    </div>
+    </StatusNote>
     <div v-else class="mt-4 grid gap-4">
       <p>
         {{ t('settings.covers.warmupCount', preview ?? 0, { n: preview ?? 0 }) }}
@@ -108,27 +125,24 @@ async function clearCache() {
         <p class="text-sm tabular-nums text-muted-foreground">
           {{ t('settings.covers.warmupProgress', { done: progress.done, total: progress.total }) }}
         </p>
-        <div class="h-2 overflow-hidden rounded-full bg-muted">
-          <div
-            class="h-full bg-primary transition-[width] duration-200"
-            :style="{
-              width: progress.total
-                ? `${Math.min(100, (100 * progress.done) / progress.total)}%`
-                : '0%',
-            }"
-          />
-        </div>
+        <Progress
+          :model-value="progress.total ? progress.done : null"
+          :max="progress.total || 100"
+          :label="
+            t('settings.covers.warmupProgress', { done: progress.done, total: progress.total })
+          "
+        />
       </div>
     </div>
   </section>
 
   <AlertDialogRoot :open="confirmClear" @update:open="confirmClear = $event">
     <AlertDialogPortal>
-      <AlertDialogOverlay class="fixed inset-0 z-[90] bg-black/50" />
+      <AlertDialogOverlay class="fixed inset-0 z-[90] bg-scrim" />
       <AlertDialogContent
-        class="fixed top-1/2 left-1/2 z-[90] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-6"
+        class="fixed top-1/2 left-1/2 z-[90] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl dialog-surface p-6"
       >
-        <AlertDialogTitle class="font-display text-lg">{{
+        <AlertDialogTitle class="type-section">{{
           t('settings.covers.clearTitle')
         }}</AlertDialogTitle>
         <AlertDialogDescription class="mt-2 text-sm text-muted-foreground">

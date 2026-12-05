@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { TriangleAlert } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -64,7 +67,7 @@ async function save() {
   try {
     await secrets.saveSecret(id as AIProviderId, secret.value)
     secret.value = ''
-    toast.pushInfo(t('settings.ai.saved'))
+    toast.pushSuccess(t('settings.ai.saved'))
   } catch (err) {
     const be = parseBackendError(err)
     toast.pushError(errorMessage(be.code, be.params))
@@ -85,6 +88,11 @@ async function remove() {
     toast.pushError(errorMessage(be.code, be.params))
   }
 }
+
+const degradedStore = computed(() => {
+  const st = secrets.status
+  return Boolean(st && (st.kind !== 'os' || st.machineIdMissing))
+})
 
 const storeLine = computed(() => {
   const st = secrets.status
@@ -110,40 +118,49 @@ const canSave = computed(
 </script>
 
 <template>
-  <section class="rounded-2xl border border-border bg-card/80 p-6 backdrop-panel">
-    <h2 class="font-display text-xl font-medium">{{ t('settings.ai.title') }}</h2>
+  <section class="elevate rounded-xl bg-card/80 p-6 backdrop-panel">
+    <h2 class="type-section">{{ t('settings.ai.title') }}</h2>
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.ai.lead') }}</p>
 
     <div
       v-if="secrets.loadState === 'loading' || secrets.loadState === 'idle'"
-      class="mt-6 grid gap-3"
+      class="mt-6"
       aria-busy="true"
     >
       <span class="sr-only">{{ t('common.loading') }}</span>
-      <Skeleton class="h-9 w-64" />
-      <Skeleton class="h-9 w-full" />
-      <Skeleton class="h-4 w-80" />
+      <RevealAfter>
+        <div class="grid gap-3">
+          <Skeleton class="h-9 w-64" />
+          <Skeleton class="h-9 w-full" />
+          <Skeleton class="h-4 w-80" />
+        </div>
+      </RevealAfter>
     </div>
 
-    <div v-else-if="secrets.loadState === 'error'" class="mt-6 grid gap-3">
-      <p>{{ secrets.errorText(secrets.loadError) }}</p>
-      <div class="flex flex-wrap gap-2">
-        <Button @click="secrets.load(providerId)">{{ t('common.retry') }}</Button>
-        <Button
-          v-if="unreadable && providerId"
-          variant="outline"
-          :disabled="secrets.saving"
-          @click="remove"
-        >
-          {{ t('settings.ai.delete') }}
-        </Button>
-      </div>
-    </div>
+    <StatusNote
+      v-else-if="secrets.loadState === 'error'"
+      class="mt-6"
+      tone="error"
+      :text="secrets.errorText(secrets.loadError)"
+    >
+      <Button
+        v-if="unreadable && providerId"
+        variant="destructive"
+        :disabled="secrets.saving"
+        @click="remove"
+      >
+        {{ t('settings.ai.delete') }}
+      </Button>
+      <Button v-else @click="secrets.load(providerId)">{{ t('common.retry') }}</Button>
+    </StatusNote>
 
-    <div v-else-if="secrets.loadState === 'empty'" class="mt-6">
-      <p>{{ t('settings.ai.statusEmpty') }}</p>
-      <Button class="mt-3" @click="secrets.load(providerId)">{{ t('common.retry') }}</Button>
-    </div>
+    <StatusNote
+      v-else-if="secrets.loadState === 'empty'"
+      class="mt-6"
+      :text="t('settings.ai.statusEmpty')"
+    >
+      <Button @click="secrets.load(providerId)">{{ t('common.retry') }}</Button>
+    </StatusNote>
 
     <div v-else class="mt-6 grid gap-5">
       <div class="grid max-w-sm gap-2">
@@ -161,7 +178,14 @@ const canSave = computed(
         </Select>
       </div>
 
-      <p class="text-sm text-muted-foreground">{{ storeLine }}</p>
+      <p
+        v-if="storeLine"
+        class="flex items-center gap-2 text-sm"
+        :class="degradedStore ? 'text-warning' : 'text-muted-foreground'"
+      >
+        <TriangleAlert v-if="degradedStore" class="size-4 shrink-0" aria-hidden="true" />
+        {{ storeLine }}
+      </p>
       <p v-if="secrets.status?.hasSecret" class="text-sm">{{ t('settings.ai.hasKey') }}</p>
       <p v-else class="text-sm text-muted-foreground">{{ t('settings.ai.noKey') }}</p>
 
@@ -182,11 +206,13 @@ const canSave = computed(
 
       <div class="flex flex-wrap gap-2">
         <Button :disabled="!canSave" @click="save">{{ t('settings.ai.save') }}</Button>
-        <Button v-if="canDelete" variant="outline" :disabled="secrets.saving" @click="remove">
+        <Button v-if="canDelete" variant="destructive" :disabled="secrets.saving" @click="remove">
           {{ t('settings.ai.delete') }}
         </Button>
       </div>
-      <p v-if="secrets.saveError" class="text-sm">{{ secrets.errorText(secrets.saveError) }}</p>
+      <p v-if="secrets.saveError" class="text-sm text-destructive">
+        {{ secrets.errorText(secrets.saveError) }}
+      </p>
     </div>
   </section>
 </template>

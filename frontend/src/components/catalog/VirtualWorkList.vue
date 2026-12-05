@@ -4,8 +4,9 @@ import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useI18n } from 'vue-i18n'
 import WorkCard from '@/components/catalog/WorkCard.vue'
 import WorkRow from '@/components/catalog/WorkRow.vue'
-import { SCROLL_END_PAD } from '@/lib/scroll'
 import { gridKeyHandled, nextGridIndex } from '@/lib/grid-nav'
+import { SCROLL_END_PAD } from '@/lib/scroll'
+import { tileLanes } from '@/lib/tile-lanes'
 import type { CatalogView, Work } from '@/types/catalog'
 
 const props = defineProps<{
@@ -29,21 +30,7 @@ const parentRef = ref<HTMLElement | null>(null)
 const width = ref(900)
 const focusedIndex = ref(-1)
 
-const lanes = computed(() => {
-  if (props.view !== 'tile') {
-    return 1
-  }
-  if (width.value < 520) {
-    return 2
-  }
-  if (width.value < 780) {
-    return 3
-  }
-  if (width.value < 1100) {
-    return 4
-  }
-  return 5
-})
+const lanes = computed(() => (props.view === 'tile' ? tileLanes(width.value) : 1))
 
 const rowCount = computed(() =>
   props.view === 'tile' ? Math.ceil(props.items.length / lanes.value) : props.items.length,
@@ -181,7 +168,7 @@ watch(
   <div class="flex min-h-0 flex-1 flex-col">
     <div
       v-if="view === 'table'"
-      class="grid grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_7rem_6rem_4rem] gap-3 border-b border-border px-2 py-2 text-xs text-muted-foreground"
+      class="grid grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_7rem_6rem_5.5rem] gap-3 overflow-hidden scroll-stable border-b border-border px-2 py-2 text-xs text-muted-foreground"
     >
       <span />
       <span>{{ t('catalog.colTitle') }}</span>
@@ -194,7 +181,7 @@ watch(
     <div class="relative min-h-0 flex-1">
       <div
         ref="parentRef"
-        class="absolute inset-0 overflow-auto"
+        class="absolute inset-0 overflow-auto scroll-stable"
         data-catalog-scroll
         tabindex="0"
         @scroll.passive="onScroll"

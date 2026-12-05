@@ -2,8 +2,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import IssueReportForm from '@/components/settings/IssueReportForm.vue'
-import IndeterminateProgress from '@/components/IndeterminateProgress.vue'
+import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -150,27 +152,29 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <section class="rounded-2xl border border-border bg-card/80 p-6 backdrop-panel">
-    <h2 class="font-display text-xl font-medium">{{ t('settings.diagnostics.title') }}</h2>
+  <section class="elevate rounded-xl bg-card/80 p-6 backdrop-panel">
+    <h2 class="type-section">{{ t('settings.diagnostics.title') }}</h2>
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.diagnostics.lead') }}</p>
 
-    <div v-if="status === 'loading' || status === 'idle'" class="mt-6 grid gap-3" aria-busy="true">
+    <div v-if="status === 'loading' || status === 'idle'" class="mt-6" aria-busy="true">
       <span class="sr-only">{{ t('common.loading') }}</span>
-      <Skeleton class="h-6 w-2/3" />
-      <Skeleton class="h-6 w-1/2" />
-      <Skeleton class="h-6 w-3/4" />
-      <Skeleton class="h-6 w-2/5" />
+      <RevealAfter>
+        <div class="grid gap-3">
+          <Skeleton class="h-6 w-2/3" />
+          <Skeleton class="h-6 w-1/2" />
+          <Skeleton class="h-6 w-3/4" />
+          <Skeleton class="h-6 w-2/5" />
+        </div>
+      </RevealAfter>
     </div>
 
-    <div v-else-if="status === 'error'" class="mt-6">
-      <p>{{ diag.errorText() }}</p>
-      <Button class="mt-3" @click="diag.load()">{{ t('common.retry') }}</Button>
-    </div>
+    <StatusNote v-else-if="status === 'error'" class="mt-6" tone="error" :text="diag.errorText()">
+      <Button @click="diag.load()">{{ t('common.retry') }}</Button>
+    </StatusNote>
 
-    <div v-else-if="status === 'empty'" class="mt-6">
-      <p>{{ t('settings.diagnostics.empty') }}</p>
-      <Button class="mt-3" @click="diag.load()">{{ t('common.retry') }}</Button>
-    </div>
+    <StatusNote v-else-if="status === 'empty'" class="mt-6" :text="t('settings.diagnostics.empty')">
+      <Button @click="diag.load()">{{ t('common.retry') }}</Button>
+    </StatusNote>
 
     <dl v-else class="mt-6 grid gap-4">
       <div v-for="row in rows" :key="row.key" class="grid gap-1">
@@ -194,7 +198,7 @@ const rows = computed(() => {
       <div class="grid gap-1">
         <dt class="text-sm text-muted-foreground">{{ t('settings.diagnostics.importedAt') }}</dt>
         <dd>
-          <Tooltip v-if="importedExact" :delay-duration="200">
+          <Tooltip v-if="importedExact">
             <TooltipTrigger as-child>
               <span class="text-sm tabular-nums">{{
                 importedLabel || t('settings.diagnostics.unknown')
@@ -232,7 +236,7 @@ const rows = computed(() => {
       <h3 class="font-medium">{{ t('settings.diagnostics.archive') }}</h3>
       <p class="text-sm text-muted-foreground">{{ t('settings.diagnostics.archiveHint') }}</p>
       <div v-if="archiveBusy">
-        <IndeterminateProgress :label="t('settings.diagnostics.archiveRunning')" />
+        <Progress :model-value="null" :label="t('settings.diagnostics.archiveRunning')" />
       </div>
       <Button :disabled="archiveBusy" @click="saveArchive">{{
         t('settings.diagnostics.saveArchive')

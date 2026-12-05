@@ -6,6 +6,7 @@ import { Funnel, X } from '@lucide/vue'
 import EntityFilter from '@/components/catalog/EntityFilter.vue'
 import HighlightText from '@/components/catalog/HighlightText.vue'
 import ListState from '@/components/catalog/ListState.vue'
+import WorkListSkeleton from '@/components/catalog/WorkListSkeleton.vue'
 import VirtualWorkList from '@/components/catalog/VirtualWorkList.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -637,7 +638,7 @@ onMounted(() => {
           <h2 class="text-sm font-medium text-muted-foreground">{{ t('palette.authors') }}</h2>
           <RouterLink
             v-if="authorsOverflow"
-            class="text-sm text-primary underline-offset-4 hover:underline"
+            class="text-sm underline-offset-4 hover:underline"
             :to="{ name: 'authors', query: { q } }"
           >
             {{ t('palette.allAuthors', { n: formatCappedCount(state.authorsTotal, locale) }) }}
@@ -645,12 +646,11 @@ onMounted(() => {
         </div>
         <ul class="flex flex-wrap gap-2">
           <li v-for="item in state.authors" :key="item.id">
-            <RouterLink
-              class="inline-flex rounded-full border border-border bg-card px-3 py-1 text-sm hover:bg-accent"
-              :to="{ name: 'author', params: { authorId: String(item.id) } }"
-            >
-              <HighlightText :text="item.displayName" :query="q" />
-            </RouterLink>
+            <Badge as-child variant="outline" class="text-sm hover:bg-accent">
+              <RouterLink :to="{ name: 'author', params: { authorId: String(item.id) } }">
+                <HighlightText :text="item.displayName" :query="q" />
+              </RouterLink>
+            </Badge>
           </li>
         </ul>
       </section>
@@ -659,7 +659,7 @@ onMounted(() => {
           <h2 class="text-sm font-medium text-muted-foreground">{{ t('palette.series') }}</h2>
           <RouterLink
             v-if="seriesOverflow"
-            class="text-sm text-primary underline-offset-4 hover:underline"
+            class="text-sm underline-offset-4 hover:underline"
             :to="{ name: 'series', query: { q } }"
           >
             {{ t('palette.allSeries', { n: formatCappedCount(state.seriesTotal, locale) }) }}
@@ -667,12 +667,11 @@ onMounted(() => {
         </div>
         <ul class="flex flex-wrap gap-2">
           <li v-for="item in state.series" :key="item.id">
-            <RouterLink
-              class="inline-flex rounded-full border border-border bg-card px-3 py-1 text-sm hover:bg-accent"
-              :to="{ name: 'seriesDetail', params: { seriesId: String(item.id) } }"
-            >
-              <HighlightText :text="item.name" :query="q" />
-            </RouterLink>
+            <Badge as-child variant="outline" class="text-sm hover:bg-accent">
+              <RouterLink :to="{ name: 'seriesDetail', params: { seriesId: String(item.id) } }">
+                <HighlightText :text="item.name" :query="q" />
+              </RouterLink>
+            </Badge>
           </li>
         </ul>
       </section>
@@ -685,10 +684,11 @@ onMounted(() => {
       :error-text="errorText"
       @retry="reload"
     >
+      <template #loading>
+        <WorkListSkeleton :view="app.catalogView as CatalogView" />
+      </template>
       <template v-if="hasFilters" #empty>
-        <Button class="mt-4" variant="outline" @click="clearFilters">{{
-          t('list.resetFilters')
-        }}</Button>
+        <Button variant="outline" @click="clearFilters">{{ t('list.resetFilters') }}</Button>
       </template>
       <VirtualWorkList
         v-if="state.items.length || state.loadingMore"
