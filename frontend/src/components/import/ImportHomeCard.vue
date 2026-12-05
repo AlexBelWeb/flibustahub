@@ -38,7 +38,7 @@ function chooseDump() {
 </script>
 
 <template>
-  <section class="elevate rounded-2xl bg-card/80 p-6 backdrop-panel">
+  <section class="elevate rounded-xl bg-card/80 p-6 backdrop-panel">
     <h2 class="type-section">{{ t('import.title') }}</h2>
 
     <div v-if="imp.cardLoading" class="mt-4 min-h-56" aria-busy="true">
@@ -121,7 +121,7 @@ function chooseDump() {
     <AlertDialogPortal>
       <AlertDialogOverlay class="fixed inset-0 z-[70] bg-scrim" />
       <AlertDialogContent
-        class="fixed top-1/2 left-1/2 z-[70] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl dialog-surface p-6"
+        class="fixed top-1/2 left-1/2 z-[70] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl dialog-surface p-6"
       >
         <AlertDialogTitle class="type-section">
           {{ t('import.confirmTitle') }}

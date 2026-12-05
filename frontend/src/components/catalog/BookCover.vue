@@ -262,7 +262,7 @@ onUnmounted(() => {
       <slot v-if="status !== 'image'" name="plate" :title="title" :authors="authors">
         <span
           class="font-display font-semibold tracking-wide select-none"
-          :class="compact ? 'text-sm' : 'text-5xl'"
+          :class="compact ? 'text-sm' : 'text-monogram'"
           aria-hidden="true"
         >
           {{ monogram }}

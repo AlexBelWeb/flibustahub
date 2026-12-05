@@ -184,7 +184,7 @@ onUnmounted(() => {
 <template>
   <Collapsible class="grid gap-2" :open="expanded" @update:open="onOpen">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 v-if="filledOpen" class="font-display text-lg font-medium">
+      <h2 v-if="filledOpen" class="type-subsection">
         {{ t('personal.note') }}
       </h2>
       <CollapsibleTrigger v-else as-child>
@@ -193,7 +193,7 @@ onUnmounted(() => {
           variant="ghost"
           :class="
             expanded
-              ? 'h-auto px-0 py-0 font-display text-lg font-medium text-foreground hover:bg-transparent'
+              ? 'h-auto px-0 py-0 type-subsection text-foreground hover:bg-transparent'
               : 'justify-start font-normal text-muted-foreground'
           "
         >

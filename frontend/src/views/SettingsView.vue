@@ -128,7 +128,7 @@ function go(value: unknown) {
         <div v-if="app.loading" aria-busy="true">
           <span class="sr-only">{{ t('common.loading') }}</span>
           <RevealAfter>
-            <div class="elevate rounded-2xl bg-card p-6">
+            <div class="elevate rounded-xl bg-card p-6">
               <Skeleton class="h-8 w-48" />
               <Skeleton class="mt-4 h-4 w-2/3" />
               <Skeleton class="mt-6 h-10 w-40" />

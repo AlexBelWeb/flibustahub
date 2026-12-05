@@ -8,7 +8,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div :class="cn('elevate rounded-2xl bg-card text-card-foreground', props.class)">
+  <div :class="cn('elevate rounded-xl bg-card text-card-foreground', props.class)">
     <slot />
   </div>
 </template>

@@ -118,7 +118,7 @@ const canSave = computed(
 </script>
 
 <template>
-  <section class="elevate rounded-2xl bg-card/80 p-6 backdrop-panel">
+  <section class="elevate rounded-xl bg-card/80 p-6 backdrop-panel">
     <h2 class="type-section">{{ t('settings.ai.title') }}</h2>
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.ai.lead') }}</p>
 

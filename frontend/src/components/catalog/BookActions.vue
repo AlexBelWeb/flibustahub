@@ -222,9 +222,9 @@ async function clearReader() {
     <AlertDialogPortal>
       <AlertDialogOverlay class="fixed inset-0 z-[90] bg-scrim" />
       <AlertDialogContent
-        class="fixed top-1/2 left-1/2 z-[90] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl dialog-surface p-6"
+        class="fixed top-1/2 left-1/2 z-[90] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl dialog-surface p-6"
       >
-        <AlertDialogTitle class="font-display text-lg">{{
+        <AlertDialogTitle class="type-section">{{
           readerErr?.code === 'reader_missing'
             ? t('book.readerMissingTitle')
             : t('book.readerTitle')

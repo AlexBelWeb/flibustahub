@@ -129,7 +129,7 @@ async function copyMissing() {
           : 'border-border'
       "
     >
-      <h3 class="font-display text-lg font-medium">{{ t('import.missingTitle') }}</h3>
+      <h3 class="type-subsection">{{ t('import.missingTitle') }}</h3>
       <p v-if="notes.missingArchivesTotal === 0" class="mt-2 text-sm text-muted-foreground">
         {{ t('import.missingOk') }}
       </p>

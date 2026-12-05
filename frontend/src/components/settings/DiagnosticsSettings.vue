@@ -152,7 +152,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <section class="elevate rounded-2xl bg-card/80 p-6 backdrop-panel">
+  <section class="elevate rounded-xl bg-card/80 p-6 backdrop-panel">
     <h2 class="type-section">{{ t('settings.diagnostics.title') }}</h2>
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.diagnostics.lead') }}</p>
 

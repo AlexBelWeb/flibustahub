@@ -60,6 +60,8 @@ const activity = computed(() => {
   }
   return ''
 })
+// eslint-disable-next-line no-restricted-syntax -- Hide the count while keeping the collapsed badge dot.
+const collapsedBadgeText = 'group-data-[collapsible=icon]:text-[0px]'
 </script>
 
 <template>
@@ -82,7 +84,8 @@ const activity = computed(() => {
                   <span>{{ item.label }}</span>
                   <div
                     v-if="item.name === 'settings' && personal.showBadge"
-                    class="ml-auto min-w-5 rounded-full bg-primary px-1.5 text-center text-[10px] text-primary-foreground tabular-nums group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:top-1 group-data-[collapsible=icon]:right-1 group-data-[collapsible=icon]:min-w-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:text-[0px]"
+                    class="ml-auto min-w-5 rounded-full bg-primary px-1.5 text-center text-2xs text-primary-foreground tabular-nums group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:top-1 group-data-[collapsible=icon]:right-1 group-data-[collapsible=icon]:min-w-2 group-data-[collapsible=icon]:px-0"
+                    :class="collapsedBadgeText"
                   >
                     {{ formatCount(personal.snapshot.unsyncedCount, locale) }}
                   </div>

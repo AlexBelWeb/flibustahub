@@ -128,7 +128,7 @@ async function attachArchive() {
 </script>
 
 <template>
-  <section class="mt-8 elevate rounded-2xl bg-card/80 p-6 backdrop-panel">
+  <section class="mt-8 elevate rounded-xl bg-card/80 p-6 backdrop-panel">
     <h2 class="type-section">{{ t('settings.issue.title') }}</h2>
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.issue.lead') }}</p>
 

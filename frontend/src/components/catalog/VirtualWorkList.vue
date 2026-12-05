@@ -168,7 +168,7 @@ watch(
   <div class="flex min-h-0 flex-1 flex-col">
     <div
       v-if="view === 'table'"
-      class="grid grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_7rem_6rem_4rem] gap-3 border-b border-border px-2 py-2 text-xs text-muted-foreground"
+      class="grid grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_7rem_6rem_5.5rem] gap-3 overflow-hidden scroll-stable border-b border-border px-2 py-2 text-xs text-muted-foreground"
     >
       <span />
       <span>{{ t('catalog.colTitle') }}</span>

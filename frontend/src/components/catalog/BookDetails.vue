@@ -280,7 +280,10 @@ watch(
       <div v-if="drawer" class="flex min-h-0 flex-1 flex-col">
         <header class="flex shrink-0 items-start gap-4 px-6 py-4">
           <div class="grid min-w-0 flex-1 gap-2">
-            <Skeleton class="h-[2.7rem] w-4/5" />
+            <h1 class="type-hero relative" aria-hidden="true">
+              <span class="invisible">&nbsp;</span>
+              <Skeleton class="absolute inset-y-0 left-0 w-4/5" />
+            </h1>
             <Skeleton class="h-5 w-2/5" />
           </div>
         </header>
@@ -344,7 +347,7 @@ watch(
           </p>
         </div>
         <SheetClose
-          class="mt-1 shrink-0 rounded-sm opacity-70 hover:opacity-100"
+          class="mt-1 shrink-0 rounded-md opacity-70 hover:opacity-100"
           :aria-label="t('common.dismiss')"
         >
           <X class="size-4" />
@@ -465,7 +468,7 @@ watch(
         </div>
 
         <section class="grid gap-2">
-          <h2 class="font-display text-lg font-medium">{{ t('book.annotation') }}</h2>
+          <h2 class="type-subsection">{{ t('book.annotation') }}</h2>
           <div v-if="annStatus === 'loading' && !annSlow" class="min-h-16" aria-busy="true">
             <span class="sr-only">{{ t('common.loading') }}</span>
             <RevealAfter>
@@ -497,7 +500,7 @@ watch(
         </section>
 
         <section v-if="!drawer && (details.editions?.length ?? 0) > 1" class="grid gap-2">
-          <h2 class="font-display text-lg font-medium">{{ t('book.editions') }}</h2>
+          <h2 class="type-subsection">{{ t('book.editions') }}</h2>
           <ul class="grid gap-2 text-sm text-muted-foreground">
             <li
               v-for="ed in details.editions"

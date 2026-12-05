@@ -18,7 +18,7 @@ const { t } = useI18n()
           <span class="invisible">&nbsp;</span>
           <Skeleton class="absolute inset-y-0 left-0 w-24" />
         </p>
-        <p class="relative mt-2 text-4xl font-semibold tabular-nums">
+        <p class="relative mt-2 text-hero font-semibold tabular-nums">
           <span class="invisible">&nbsp;</span>
           <Skeleton class="absolute inset-y-0 left-0 w-20" />
         </p>
@@ -29,11 +29,11 @@ const { t } = useI18n()
           <Skeleton class="absolute inset-y-0 left-0 w-28" />
         </p>
         <div class="mt-2 grid gap-2">
-          <p class="relative text-2xl leading-none font-semibold">
+          <p class="relative text-section leading-none font-semibold">
             <span class="invisible">&nbsp;</span>
             <Skeleton class="absolute inset-y-0 left-0 w-24" />
           </p>
-          <p class="relative text-2xl leading-none font-semibold">
+          <p class="relative text-section leading-none font-semibold">
             <span class="invisible">&nbsp;</span>
             <Skeleton class="absolute inset-y-0 left-0 w-32" />
           </p>

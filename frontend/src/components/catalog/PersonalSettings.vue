@@ -162,7 +162,7 @@ function noteField(field: string) {
 </script>
 
 <template>
-  <section class="elevate rounded-2xl bg-card/80 p-6 backdrop-panel">
+  <section class="elevate rounded-xl bg-card/80 p-6 backdrop-panel">
     <h2 class="type-section">{{ t('settings.personal.title') }}</h2>
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.personal.lead') }}</p>
 
@@ -227,7 +227,7 @@ function noteField(field: string) {
     </p>
 
     <div v-if="importPath" class="mt-8 grid gap-4">
-      <h3 class="font-display text-lg font-medium">{{ t('settings.personal.previewTitle') }}</h3>
+      <h3 class="type-subsection">{{ t('settings.personal.previewTitle') }}</h3>
       <p class="font-mono text-xs break-all text-muted-foreground">{{ importPath }}</p>
       <ListState
         class="flex-none"
@@ -279,7 +279,7 @@ function noteField(field: string) {
     </div>
 
     <div v-if="applied" class="mt-8 grid gap-2 text-sm">
-      <h3 class="font-display text-lg font-medium">{{ t('settings.personal.reportTitle') }}</h3>
+      <h3 class="type-subsection">{{ t('settings.personal.reportTitle') }}</h3>
       <p class="tabular-nums">
         {{ t('settings.personal.applied', applied.applied, { n: applied.applied }) }}
       </p>
@@ -305,9 +305,9 @@ function noteField(field: string) {
     <AlertDialogPortal>
       <AlertDialogOverlay class="fixed inset-0 z-[90] bg-scrim" />
       <AlertDialogContent
-        class="fixed top-1/2 left-1/2 z-[91] w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl dialog-surface p-6"
+        class="fixed top-1/2 left-1/2 z-[91] w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl dialog-surface p-6"
       >
-        <AlertDialogTitle class="font-display text-lg">{{
+        <AlertDialogTitle class="type-section">{{
           t('settings.personal.confirmTitle')
         }}</AlertDialogTitle>
         <AlertDialogDescription class="mt-2 text-sm text-muted-foreground">

@@ -41,14 +41,14 @@ const emit = defineEmits<{
         </slot>
       </RevealAfter>
     </div>
-    <div v-else-if="status === 'error'" class="elevate rounded-2xl bg-card p-6">
+    <div v-else-if="status === 'error'" class="elevate rounded-xl bg-card p-6">
       <StatusNote tone="error" :text="errorText">
         <Button @click="emit('retry')">{{ $t('common.retry') }}</Button>
       </StatusNote>
     </div>
     <div
       v-else-if="status === 'empty' || status === 'missing'"
-      class="elevate rounded-2xl bg-card p-6"
+      class="elevate rounded-xl bg-card p-6"
     >
       <StatusNote :text="emptyText">
         <slot name="empty" />

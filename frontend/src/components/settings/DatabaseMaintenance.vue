@@ -78,7 +78,7 @@ async function runBackup() {
 </script>
 
 <template>
-  <section class="mt-8 elevate rounded-2xl bg-card/80 p-6 backdrop-panel">
+  <section class="mt-8 elevate rounded-xl bg-card/80 p-6 backdrop-panel">
     <h2 class="type-section">{{ t('settings.maintenance.title') }}</h2>
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.maintenance.lead') }}</p>
 
@@ -108,9 +108,9 @@ async function runBackup() {
     <AlertDialogPortal>
       <AlertDialogOverlay class="fixed inset-0 z-[90] bg-scrim" />
       <AlertDialogContent
-        class="fixed top-1/2 left-1/2 z-[90] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl dialog-surface p-6"
+        class="fixed top-1/2 left-1/2 z-[90] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl dialog-surface p-6"
       >
-        <AlertDialogTitle class="font-display text-lg">{{
+        <AlertDialogTitle class="type-section">{{
           t('settings.maintenance.confirmTitle')
         }}</AlertDialogTitle>
         <AlertDialogDescription class="mt-2 text-sm text-muted-foreground">

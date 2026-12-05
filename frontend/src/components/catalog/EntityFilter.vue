@@ -187,7 +187,7 @@ onUnmounted(() => {
       @update:model-value="onModel"
     >
       <ComboboxAnchor
-        class="flex h-9 w-full items-center gap-1 rounded-lg border border-input bg-background px-3 shadow-sm"
+        class="flex h-9 w-full items-center gap-1 rounded-lg border border-input bg-background px-3"
       >
         <ComboboxInput
           :display-value="displayValue"
@@ -198,7 +198,7 @@ onUnmounted(() => {
         <ComboboxCancel v-if="modelValue" as-child>
           <button
             type="button"
-            class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:outline-none"
+            class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:outline-none"
             :aria-label="t('catalog.removeFilter')"
           >
             <X class="size-3.5" />
@@ -240,7 +240,7 @@ onUnmounted(() => {
           :key="item.id"
           :value="item.id"
           :text-value="item.label"
-          class="cursor-pointer rounded-sm px-2 py-1.5 text-sm data-[highlighted]:bg-accent"
+          class="cursor-pointer rounded-md px-2 py-1.5 text-sm data-[highlighted]:bg-accent"
         >
           {{ item.label }}
         </ComboboxItem>

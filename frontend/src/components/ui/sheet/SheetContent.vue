@@ -42,7 +42,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       <slot />
       <DialogClose
         v-if="!props.hideClose"
-        class="absolute top-4 right-4 rounded-sm opacity-70 hover:opacity-100"
+        class="absolute top-4 right-4 rounded-md opacity-70 hover:opacity-100"
         :aria-label="t('common.dismiss')"
       >
         <X class="size-4" />

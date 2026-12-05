@@ -93,6 +93,7 @@ Conventions:
 
 ### Fixed
 
+- Headings, corner rounding, and depth are consistent across cards, panels, and dialogs. Table headers align with their columns on short and scrollable lists.
 - The book panel keeps the same height while a cover loads, whether the picture arrives, the book has no cover, or the archive cannot be read. The cover stays in a 2:3 frame.
 - Book titles in the side panel and on the home screen are larger than a page heading.
 - With visual effects turned off, cards, dialogs and the book panel keep an edge that stays visible against the background.
