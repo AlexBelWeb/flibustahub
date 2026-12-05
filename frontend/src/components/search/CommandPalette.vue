@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import HighlightText from '@/components/catalog/HighlightText.vue'
+import RevealAfter from '@/components/RevealAfter.vue'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -256,13 +257,14 @@ watch(
               </CommandGroup>
             </template>
             <template v-else>
-              <div
-                v-if="search.previewStatus === 'loading'"
-                class="grid gap-2 p-2"
-                aria-busy="true"
-              >
-                <Skeleton class="h-8" />
-                <Skeleton class="h-8" />
+              <div v-if="search.previewStatus === 'loading'" aria-busy="true">
+                <span class="sr-only">{{ t('common.loading') }}</span>
+                <RevealAfter>
+                  <div class="grid gap-2 p-2">
+                    <Skeleton class="h-8" />
+                    <Skeleton class="h-8" />
+                  </div>
+                </RevealAfter>
               </div>
               <div v-else-if="search.previewStatus === 'error'" class="p-3">
                 <p>

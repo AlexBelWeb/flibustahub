@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import HomeCarouselSkeleton from '@/components/catalog/HomeCarouselSkeleton.vue'
 import ListState from '@/components/catalog/ListState.vue'
 import { Carousel, CarouselContent, CarouselNext, CarouselPrevious } from '@/components/ui/carousel'
 
@@ -35,6 +36,9 @@ const { t } = useI18n()
       :error-text="errorText"
       @retry="emit('retry')"
     >
+      <template #loading>
+        <HomeCarouselSkeleton />
+      </template>
       <Carousel class="flex min-w-0 items-center gap-4">
         <CarouselPrevious class="static top-auto left-auto shrink-0 translate-y-0">
           <span class="sr-only">{{ t('home.carouselPrev') }}</span>

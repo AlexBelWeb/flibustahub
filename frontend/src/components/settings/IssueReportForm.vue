@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import { Progress } from '@/components/ui/progress'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -157,18 +160,18 @@ async function attachArchive() {
       <h3 class="text-sm font-medium">{{ t('settings.issue.preview') }}</h3>
       <p class="text-sm text-muted-foreground">{{ t('settings.issue.previewLead') }}</p>
 
-      <div v-if="previewState === 'loading'" class="grid gap-2" aria-busy="true">
+      <div v-if="previewState === 'loading'" aria-busy="true">
         <span class="sr-only">{{ t('common.loading') }}</span>
-        <div class="h-48 animate-pulse rounded-lg bg-muted" />
+        <RevealAfter>
+          <Skeleton class="h-64 rounded-lg" />
+        </RevealAfter>
       </div>
-      <div v-else-if="previewState === 'error'" class="rounded-xl border border-border p-4">
-        <p>{{ previewError }}</p>
-        <Button class="mt-3" @click="rebuild">{{ t('common.retry') }}</Button>
-      </div>
-      <div v-else-if="previewState === 'empty'" class="rounded-xl border border-border p-4">
-        <p>{{ t('settings.issue.previewEmpty') }}</p>
-        <Button class="mt-3" @click="rebuild">{{ t('common.retry') }}</Button>
-      </div>
+      <StatusNote v-else-if="previewState === 'error'" tone="error" :text="previewError">
+        <Button @click="rebuild">{{ t('common.retry') }}</Button>
+      </StatusNote>
+      <StatusNote v-else-if="previewState === 'empty'" :text="t('settings.issue.previewEmpty')">
+        <Button @click="rebuild">{{ t('common.retry') }}</Button>
+      </StatusNote>
       <Textarea
         v-else
         v-model="body"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import StatusNote from '@/components/StatusNote.vue'
 
 const { t } = useI18n()
 </script>
@@ -10,8 +11,7 @@ const { t } = useI18n()
   >
     <div class="elevate rounded-2xl bg-card p-8">
       <h1 class="type-page">{{ t('recommendations.title') }}</h1>
-      <h2 class="mt-6 text-xl">{{ t('recommendations.emptyTitle') }}</h2>
-      <p class="mt-2 text-muted-foreground">{{ t('recommendations.emptyBody') }}</p>
+      <StatusNote class="mt-6" :text="t('recommendations.emptyTitle')" />
     </div>
   </div>
 </template>

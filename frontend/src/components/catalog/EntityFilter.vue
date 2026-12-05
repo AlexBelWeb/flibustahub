@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown, X } from '@lucide/vue'
+import RevealAfter from '@/components/RevealAfter.vue'
 import { Button } from '@/components/ui/button'
 import {
   ComboboxAnchor,
@@ -217,9 +218,14 @@ onUnmounted(() => {
         position="popper"
         class="motion-pop elevate-raised z-50 max-h-72 w-(--reka-popper-anchor-width) overflow-auto rounded-md bg-popover p-1 text-popover-foreground"
       >
-        <p v-if="status === 'loading'" class="px-2 py-1.5 text-sm text-muted-foreground">
-          {{ t('common.loading') }}
-        </p>
+        <div v-if="status === 'loading'" aria-busy="true">
+          <span class="sr-only">{{ t('common.loading') }}</span>
+          <RevealAfter>
+            <p class="px-2 py-1.5 text-sm text-muted-foreground" aria-hidden="true">
+              {{ t('common.loading') }}
+            </p>
+          </RevealAfter>
+        </div>
         <div v-else-if="status === 'error'" class="grid gap-2 px-2 py-1.5">
           <p class="text-sm text-destructive">{{ t('list.error') }}</p>
           <Button type="button" size="sm" variant="outline" @click="loadOptions(query)">

@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { TriangleAlert } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -122,34 +124,43 @@ const canSave = computed(
 
     <div
       v-if="secrets.loadState === 'loading' || secrets.loadState === 'idle'"
-      class="mt-6 grid gap-3"
+      class="mt-6"
       aria-busy="true"
     >
       <span class="sr-only">{{ t('common.loading') }}</span>
-      <Skeleton class="h-9 w-64" />
-      <Skeleton class="h-9 w-full" />
-      <Skeleton class="h-4 w-80" />
+      <RevealAfter>
+        <div class="grid gap-3">
+          <Skeleton class="h-9 w-64" />
+          <Skeleton class="h-9 w-full" />
+          <Skeleton class="h-4 w-80" />
+        </div>
+      </RevealAfter>
     </div>
 
-    <div v-else-if="secrets.loadState === 'error'" class="mt-6 grid gap-3">
-      <p class="text-destructive">{{ secrets.errorText(secrets.loadError) }}</p>
-      <div class="flex flex-wrap gap-2">
-        <Button @click="secrets.load(providerId)">{{ t('common.retry') }}</Button>
-        <Button
-          v-if="unreadable && providerId"
-          variant="destructive"
-          :disabled="secrets.saving"
-          @click="remove"
-        >
-          {{ t('settings.ai.delete') }}
-        </Button>
-      </div>
-    </div>
+    <StatusNote
+      v-else-if="secrets.loadState === 'error'"
+      class="mt-6"
+      tone="error"
+      :text="secrets.errorText(secrets.loadError)"
+    >
+      <Button
+        v-if="unreadable && providerId"
+        variant="destructive"
+        :disabled="secrets.saving"
+        @click="remove"
+      >
+        {{ t('settings.ai.delete') }}
+      </Button>
+      <Button v-else @click="secrets.load(providerId)">{{ t('common.retry') }}</Button>
+    </StatusNote>
 
-    <div v-else-if="secrets.loadState === 'empty'" class="mt-6">
-      <p>{{ t('settings.ai.statusEmpty') }}</p>
-      <Button class="mt-3" @click="secrets.load(providerId)">{{ t('common.retry') }}</Button>
-    </div>
+    <StatusNote
+      v-else-if="secrets.loadState === 'empty'"
+      class="mt-6"
+      :text="t('settings.ai.statusEmpty')"
+    >
+      <Button @click="secrets.load(providerId)">{{ t('common.retry') }}</Button>
+    </StatusNote>
 
     <div v-else class="mt-6 grid gap-5">
       <div class="grid max-w-sm gap-2">

@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppToaster from '@/components/AppToaster.vue'
 import DatabaseUpdating from '@/components/DatabaseUpdating.vue'
+import OpeningScreen from '@/components/OpeningScreen.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import ImportModal from '@/components/import/ImportModal.vue'
 import MaintenanceCloseDialog from '@/components/settings/MaintenanceCloseDialog.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -10,6 +12,7 @@ import StartupBlock from '@/components/StartupBlock.vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { finishOpening } from '@/lib/skeleton-handoff'
 import { useAppStore } from '@/stores/app'
 import { useCoversStore } from '@/stores/covers'
 import { useImportStore } from '@/stores/import'
@@ -24,6 +27,31 @@ const app = useAppStore()
 const imp = useImportStore()
 const covers = useCoversStore()
 const maint = useMaintenanceStore()
+
+// One instance for both startup phases. Two v-if branches remount RevealAfter
+// and blank the shell for its delay when loading hands off to the catalog.
+const showOpening = computed(() => {
+  if (app.loading) {
+    return true
+  }
+  if (app.databaseUpdating && !app.startupError) {
+    return false
+  }
+  if (app.startupError || app.loadError) {
+    return false
+  }
+  return app.catalogOpening || !app.catalogReady
+})
+
+watch(
+  showOpening,
+  (shown, prev) => {
+    if (prev && !shown) {
+      finishOpening(route.name === 'home')
+    }
+  },
+  { flush: 'sync' },
+)
 
 function onWindowAway() {
   void window.go.handlers.App.WindowAway()
@@ -63,7 +91,10 @@ onUnmounted(() => {
       <RouterView />
     </div>
     <div v-else class="flex h-screen flex-col overflow-hidden bg-background text-foreground">
-      <div v-if="app.loading" class="h-full" aria-busy="true" />
+      <OpeningScreen
+        v-if="showOpening"
+        :text="app.loading ? t('common.loading') : t('common.openingCatalog')"
+      />
       <DatabaseUpdating v-else-if="app.databaseUpdating && !app.startupError" />
       <StartupBlock v-else-if="app.startupError" />
       <div
@@ -71,11 +102,11 @@ onUnmounted(() => {
         class="mx-auto flex h-full max-w-xl flex-col justify-center px-6"
       >
         <Card class="p-8">
-          <p class="mb-4">{{ t('errors.internal') }}</p>
-          <Button @click="app.load()">{{ t('common.retry') }}</Button>
+          <StatusNote tone="error" :text="t('errors.internal')">
+            <Button @click="app.load()">{{ t('common.retry') }}</Button>
+          </StatusNote>
         </Card>
       </div>
-      <div v-else-if="app.catalogOpening || !app.catalogReady" class="h-full" aria-busy="true" />
       <template v-else>
         <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
           <AppLayout />

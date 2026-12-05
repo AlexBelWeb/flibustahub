@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ImportReport from '@/components/import/ImportReport.vue'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/i18n/errors'
@@ -24,6 +26,8 @@ onMounted(() => {
   void imp.loadCard()
 })
 
+const folderUnreadable = computed(() => imp.previewError?.code === 'library_unreadable')
+
 function chooseFolder() {
   void imp.chooseFolder(t('import.chooseFolderTitle'))
 }
@@ -37,25 +41,31 @@ function chooseDump() {
   <section class="elevate rounded-2xl bg-card/80 p-6 backdrop-panel">
     <h2 class="type-section">{{ t('import.title') }}</h2>
 
-    <div v-if="imp.cardLoading" class="mt-4 grid min-h-56 gap-3" aria-busy="true">
-      <Skeleton class="h-6 w-1/3" />
-      <Skeleton class="h-4 w-2/3" />
-      <Skeleton class="h-10 w-48" />
-      <Skeleton class="h-24 rounded-xl" />
+    <div v-if="imp.cardLoading" class="mt-4 min-h-56" aria-busy="true">
+      <span class="sr-only">{{ t('common.loading') }}</span>
+      <RevealAfter>
+        <div class="grid gap-3">
+          <Skeleton class="h-6 w-1/3" />
+          <Skeleton class="h-4 w-2/3" />
+          <Skeleton class="h-10 w-48" />
+          <Skeleton class="h-24 rounded-xl" />
+        </div>
+      </RevealAfter>
     </div>
 
-    <div v-else-if="!imp.hasFolder" class="mt-4 grid min-h-56 content-start gap-3">
-      <h3 class="text-lg">{{ t('import.emptyTitle') }}</h3>
-      <p class="text-muted-foreground">{{ t('import.emptyBody') }}</p>
-      <Button class="mt-2 w-fit" @click="chooseFolder">{{ t('import.chooseFolder') }}</Button>
+    <div v-else-if="!imp.hasFolder" class="mt-4 grid min-h-56 content-start">
+      <StatusNote :text="t('import.emptyTitle')">
+        <Button class="w-fit" @click="chooseFolder">{{ t('import.chooseFolder') }}</Button>
+      </StatusNote>
     </div>
 
-    <div v-else-if="imp.previewError" class="mt-4 grid min-h-56 content-start gap-3">
-      <p>{{ errorMessage(imp.previewError.code, imp.previewError.params) }}</p>
-      <div class="flex flex-wrap gap-2">
-        <Button @click="imp.loadCard()">{{ t('common.retry') }}</Button>
-        <Button variant="outline" @click="chooseFolder">{{ t('import.changeFolder') }}</Button>
-      </div>
+    <div v-else-if="imp.previewError" class="mt-4 grid min-h-56 content-start">
+      <StatusNote tone="error" :text="errorMessage(imp.previewError.code, imp.previewError.params)">
+        <Button v-if="folderUnreadable" @click="chooseFolder">{{
+          t('import.changeFolder')
+        }}</Button>
+        <Button v-else @click="imp.loadCard()">{{ t('common.retry') }}</Button>
+      </StatusNote>
     </div>
 
     <div v-else-if="imp.preview" class="mt-4 grid min-h-56 content-start gap-4">

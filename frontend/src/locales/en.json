@@ -19,7 +19,6 @@
     "arrivalsEmpty": "There are no new arrivals yet.",
     "ratedEmpty": "No books have been rated yet.",
     "emptyTitle": "The catalog has no books yet",
-    "emptyBody": "Choose the library folder and import a dump. The counter and new arrivals will appear afterwards.",
     "continueSetup": "Continue setup"
   },
   "nav": {
@@ -223,6 +222,7 @@
     "back": "Back",
     "cancel": "Cancel",
     "loading": "Loading",
+    "openingCatalog": "Opening the catalog",
     "notFound": "Not found"
   },
   "toast": {
@@ -444,8 +444,7 @@
   },
   "recommendations": {
     "title": "Recommendations",
-    "emptyTitle": "Recommendations are not available yet",
-    "emptyBody": "They will appear together with AI provider settings."
+    "emptyTitle": "Recommendations are not available yet"
   },
   "alphabet": {
     "yo": "Е (Ё)",
@@ -458,7 +457,6 @@
     "chooseFolderTitle": "Books folder",
     "chooseDumpTitle": "Catalog file .inpx",
     "emptyTitle": "Books folder is not set yet",
-    "emptyBody": "Choose the library root — the folder that contains the archives and the catalog file.",
     "folder": "Folder",
     "dumpFile": "Catalog file",
     "dumpVersion": "Dump version",

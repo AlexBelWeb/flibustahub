@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ListState from '@/components/catalog/ListState.vue'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/i18n/errors'
@@ -164,17 +166,25 @@ function noteField(field: string) {
     <h2 class="type-section">{{ t('settings.personal.title') }}</h2>
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.personal.lead') }}</p>
 
-    <div v-if="personal.snapshotStatus === 'loading'" class="mt-4 grid gap-2" aria-busy="true">
+    <div v-if="personal.snapshotStatus === 'loading'" class="mt-4" aria-busy="true">
       <span class="sr-only">{{ t('common.loading') }}</span>
-      <Skeleton class="h-6 w-1/2" />
-      <Skeleton class="h-4 w-2/3" />
+      <RevealAfter>
+        <div class="grid gap-2">
+          <Skeleton class="h-6 w-1/2" />
+          <Skeleton class="h-4 w-2/3" />
+        </div>
+      </RevealAfter>
     </div>
-    <div v-else-if="personal.snapshotStatus === 'error'" class="mt-4">
-      <p class="mb-3 text-destructive">{{ personal.snapshotError || t('list.error') }}</p>
+    <StatusNote
+      v-else-if="personal.snapshotStatus === 'error'"
+      class="mt-4"
+      tone="error"
+      :text="personal.snapshotError || t('list.error')"
+    >
       <Button variant="outline" size="sm" @click="personal.loadSnapshot()">{{
         t('common.retry')
       }}</Button>
-    </div>
+    </StatusNote>
     <dl v-else class="mt-4 grid gap-2 text-sm">
       <div>
         <dt class="text-muted-foreground">{{ t('settings.personal.unsyncedLabel') }}</dt>
@@ -226,6 +236,14 @@ function noteField(field: string) {
         :error-text="previewError || t('list.error')"
         @retry="loadPreview"
       >
+        <template #loading>
+          <div class="grid gap-2">
+            <Skeleton class="h-5 w-40" />
+            <Skeleton class="h-5 w-48" />
+            <Skeleton class="h-5 w-36" />
+            <Skeleton class="h-5 w-32" />
+          </div>
+        </template>
         <div v-if="preview" class="grid gap-2 text-sm">
           <p class="tabular-nums">
             {{ t('settings.personal.applied', preview.applied, { n: preview.applied }) }}

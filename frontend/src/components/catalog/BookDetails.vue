@@ -4,6 +4,8 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { X } from '@lucide/vue'
 import BookCover from '@/components/catalog/BookCover.vue'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import BookActions from '@/components/catalog/BookActions.vue'
 import ListState from '@/components/catalog/ListState.vue'
 import WantButton from '@/components/catalog/WantButton.vue'
@@ -40,17 +42,8 @@ const annotation = ref('')
 const annError = ref('')
 const annSlow = ref(false)
 const bodyRef = ref<HTMLElement | null>(null)
-const loadingVisible = ref(false)
 let annTimer: ReturnType<typeof setTimeout> | null = null
-let loadingTimer: ReturnType<typeof setTimeout> | null = null
 let loadGen = 0
-
-const listStatus = computed(() => {
-  if (props.drawer && status.value === 'loading' && !loadingVisible.value) {
-    return 'ready'
-  }
-  return status.value
-})
 
 const title = computed(() =>
   details.value && !isBlankTitle(details.value.title) ? details.value.title : t('catalog.untitled'),
@@ -176,7 +169,6 @@ async function load() {
   annotation.value = ''
   annStatus.value = 'idle'
   clearAnnTimer()
-  armLoadingDelay()
   try {
     const next = await window.go.handlers.App.GetWorkDetails(props.workId)
     if (gen !== loadGen) {
@@ -256,30 +248,8 @@ function onShortcut(event: KeyboardEvent) {
 onUnmounted(() => {
   loadGen += 1
   clearAnnTimer()
-  if (loadingTimer) {
-    clearTimeout(loadingTimer)
-  }
   window.removeEventListener('keydown', onShortcut)
 })
-
-function armLoadingDelay() {
-  if (loadingTimer) {
-    clearTimeout(loadingTimer)
-    loadingTimer = null
-  }
-  if (!props.drawer || status.value !== 'loading') {
-    loadingVisible.value = false
-    return
-  }
-  loadingVisible.value = false
-  loadingTimer = setTimeout(() => {
-    if (status.value === 'loading') {
-      loadingVisible.value = true
-    }
-  }, 150)
-}
-
-watch(status, armLoadingDelay)
 
 onMounted(() => {
   window.addEventListener('keydown', onShortcut)
@@ -300,14 +270,14 @@ watch(
 
 <template>
   <ListState
-    :status="listStatus"
+    :status="status"
     :empty-text="t('common.notFound')"
     :error-text="error || t('list.error')"
     class="flex min-h-0 flex-1 flex-col"
     @retry="load"
   >
-    <template v-if="drawer" #loading>
-      <div class="flex min-h-0 flex-1 flex-col">
+    <template #loading>
+      <div v-if="drawer" class="flex min-h-0 flex-1 flex-col">
         <header class="flex shrink-0 items-start gap-4 px-6 py-4">
           <div class="grid min-w-0 flex-1 gap-2">
             <Skeleton class="h-[2.7rem] w-4/5" />
@@ -319,6 +289,26 @@ watch(
             <Skeleton class="h-full w-full rounded-none" />
           </div>
           <Skeleton class="h-4 w-1/2" />
+          <Skeleton class="h-4 w-2/3" />
+        </div>
+      </div>
+      <div
+        v-else
+        class="grid gap-6 lg:grid-cols-[minmax(280px,320px)_minmax(0,1fr)] lg:items-start"
+      >
+        <div
+          class="relative mx-auto aspect-[2/3] h-auto w-full max-h-80 max-w-[320px] overflow-hidden rounded-xl lg:mx-0 lg:max-h-none"
+        >
+          <Skeleton class="absolute inset-0 h-full rounded-xl" />
+        </div>
+        <div class="grid content-start gap-4">
+          <header class="grid gap-2 rounded-lg px-4 py-3">
+            <Skeleton class="h-9 w-2/3" />
+            <Skeleton class="h-6 w-1/3" />
+          </header>
+          <Skeleton class="h-4 w-1/2" />
+          <Skeleton class="h-4 w-full" />
+          <Skeleton class="h-4 w-5/6" />
           <Skeleton class="h-4 w-2/3" />
         </div>
       </div>
@@ -476,17 +466,24 @@ watch(
 
         <section class="grid gap-2">
           <h2 class="font-display text-lg font-medium">{{ t('book.annotation') }}</h2>
-          <div v-if="annStatus === 'loading' && !annSlow" class="grid gap-2" aria-busy="true">
+          <div v-if="annStatus === 'loading' && !annSlow" class="min-h-16" aria-busy="true">
             <span class="sr-only">{{ t('common.loading') }}</span>
-            <Skeleton class="h-4 w-full" />
-            <Skeleton class="h-4 w-5/6" />
-            <Skeleton class="h-4 w-2/3" />
+            <RevealAfter>
+              <div class="grid gap-2">
+                <Skeleton class="h-4 w-full" />
+                <Skeleton class="h-4 w-5/6" />
+                <Skeleton class="h-4 w-2/3" />
+              </div>
+            </RevealAfter>
           </div>
           <p v-else-if="annStatus === 'loading' && annSlow" class="text-sm text-muted-foreground">
             {{ t('book.readingDisk') }}
           </p>
-          <div v-else-if="annStatus === 'error'" class="rounded-xl border border-border p-4">
-            <p class="mb-3 text-destructive">{{ annError || t('book.annotationError') }}</p>
+          <StatusNote
+            v-else-if="annStatus === 'error'"
+            tone="error"
+            :text="annError || t('book.annotationError')"
+          >
             <Button
               variant="outline"
               size="sm"
@@ -494,10 +491,8 @@ watch(
             >
               {{ t('common.retry') }}
             </Button>
-          </div>
-          <p v-else-if="annStatus === 'empty'" class="text-muted-foreground">
-            {{ t('book.annotationEmpty') }}
-          </p>
+          </StatusNote>
+          <StatusNote v-else-if="annStatus === 'empty'" :text="t('book.annotationEmpty')" />
           <p v-else class="whitespace-pre-wrap text-sm leading-relaxed">{{ annotation }}</p>
         </section>
 

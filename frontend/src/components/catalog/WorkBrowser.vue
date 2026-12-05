@@ -6,6 +6,7 @@ import { Funnel, X } from '@lucide/vue'
 import EntityFilter from '@/components/catalog/EntityFilter.vue'
 import HighlightText from '@/components/catalog/HighlightText.vue'
 import ListState from '@/components/catalog/ListState.vue'
+import WorkListSkeleton from '@/components/catalog/WorkListSkeleton.vue'
 import VirtualWorkList from '@/components/catalog/VirtualWorkList.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -683,10 +684,11 @@ onMounted(() => {
       :error-text="errorText"
       @retry="reload"
     >
+      <template #loading>
+        <WorkListSkeleton :view="app.catalogView as CatalogView" />
+      </template>
       <template v-if="hasFilters" #empty>
-        <Button class="mt-4" variant="outline" @click="clearFilters">{{
-          t('list.resetFilters')
-        }}</Button>
+        <Button variant="outline" @click="clearFilters">{{ t('list.resetFilters') }}</Button>
       </template>
       <VirtualWorkList
         v-if="state.items.length || state.loadingMore"

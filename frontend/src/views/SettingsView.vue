@@ -10,6 +10,8 @@ import InterfaceControls from '@/components/InterfaceControls.vue'
 import AISettings from '@/components/settings/AISettings.vue'
 import DatabaseMaintenance from '@/components/settings/DatabaseMaintenance.vue'
 import DiagnosticsSettings from '@/components/settings/DiagnosticsSettings.vue'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import {
@@ -123,10 +125,20 @@ function go(value: unknown) {
       </nav>
 
       <div class="scroll-stable min-h-0 min-w-0 flex-1 overflow-auto pb-8">
-        <Skeleton v-if="app.loading" class="h-48 rounded-2xl" />
+        <div v-if="app.loading" aria-busy="true">
+          <span class="sr-only">{{ t('common.loading') }}</span>
+          <RevealAfter>
+            <div class="elevate rounded-2xl bg-card p-6">
+              <Skeleton class="h-8 w-48" />
+              <Skeleton class="mt-4 h-4 w-2/3" />
+              <Skeleton class="mt-6 h-10 w-40" />
+            </div>
+          </RevealAfter>
+        </div>
         <Card v-else-if="app.loadError" class="p-6">
-          <p class="mb-4">{{ t('errors.internal') }}</p>
-          <Button @click="app.load()">{{ t('common.retry') }}</Button>
+          <StatusNote tone="error" :text="t('errors.internal')">
+            <Button @click="app.load()">{{ t('common.retry') }}</Button>
+          </StatusNote>
         </Card>
         <section v-else-if="section === 'library'" class="grid gap-0">
           <ImportHomeCard />

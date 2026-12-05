@@ -2,7 +2,10 @@
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
+import RevealAfter from '@/components/RevealAfter.vue'
+import StatusNote from '@/components/StatusNote.vue'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Progress } from '@/components/ui/progress'
 import { errorMessage } from '@/i18n/errors'
 import { parseBackendError } from '@/lib/backend-error'
@@ -80,12 +83,25 @@ async function clearCache() {
     <p class="mt-2 text-sm text-muted-foreground">{{ t('settings.covers.lead') }}</p>
 
     <div v-if="previewStatus === 'loading'" class="mt-4" aria-busy="true">
-      <p>{{ t('common.loading') }}</p>
+      <span class="sr-only">{{ t('common.loading') }}</span>
+      <RevealAfter>
+        <div class="grid gap-4">
+          <Skeleton class="h-5 w-64" />
+          <div class="flex gap-2">
+            <Skeleton class="h-9 w-40" />
+            <Skeleton class="h-9 w-36" />
+          </div>
+        </div>
+      </RevealAfter>
     </div>
-    <div v-else-if="previewStatus === 'error'" class="mt-4">
-      <p class="mb-3">{{ previewError || t('list.error') }}</p>
+    <StatusNote
+      v-else-if="previewStatus === 'error'"
+      class="mt-4"
+      tone="error"
+      :text="previewError || t('list.error')"
+    >
       <Button variant="outline" @click="loadPreview">{{ t('common.retry') }}</Button>
-    </div>
+    </StatusNote>
     <div v-else class="mt-4 grid gap-4">
       <p>
         {{ t('settings.covers.warmupCount', preview ?? 0, { n: preview ?? 0 }) }}

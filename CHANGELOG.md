@@ -51,6 +51,10 @@ Conventions:
 
 ### Changed
 
+- Empty and error states show an icon, one sentence and at most one action. An empty catalog, the recommendations page and a library folder that is not set yet no longer add a second sentence.
+- Skeletons wait a moment before they appear and follow the shape of the list, book or settings block they stand in for.
+- While the catalog is opening, the window says so instead of staying blank.
+- With visual effects turned off, the edge in the dark theme is easier to see against a dialog.
 - Panels, dialogs, menus and toasts ease in and out instead of appearing all at once.
 - Personal marks, library facts, warnings, failures and completed actions use separate colors, and a destructive button is no longer the same color as the focus ring.
 - Secondary text on a muted surface is darker, so it stays readable.
@@ -117,6 +121,9 @@ Conventions:
 - Show in folder and Open downloads folder no longer open Documents when the path has spaces or the file is gone; the app reports the error instead.
 - The home screen no longer grows a sideways page scrollbar when carousels and shortcuts are wider than the window.
 - Home genre shortcuts and book carousels keep their arrows beside the content instead of on top of it.
+- A catalog table no longer shifts down when its rows replace the loading skeleton.
+- The opening screen stays up while the catalog opens, and its status is read once.
+- When the import preview cannot read the library folder, the card offers a different folder. Any other preview error offers Retry.
 
 ### Removed
 

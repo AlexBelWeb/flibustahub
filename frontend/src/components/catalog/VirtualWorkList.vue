@@ -4,8 +4,9 @@ import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useI18n } from 'vue-i18n'
 import WorkCard from '@/components/catalog/WorkCard.vue'
 import WorkRow from '@/components/catalog/WorkRow.vue'
-import { SCROLL_END_PAD } from '@/lib/scroll'
 import { gridKeyHandled, nextGridIndex } from '@/lib/grid-nav'
+import { SCROLL_END_PAD } from '@/lib/scroll'
+import { tileLanes } from '@/lib/tile-lanes'
 import type { CatalogView, Work } from '@/types/catalog'
 
 const props = defineProps<{
@@ -29,21 +30,7 @@ const parentRef = ref<HTMLElement | null>(null)
 const width = ref(900)
 const focusedIndex = ref(-1)
 
-const lanes = computed(() => {
-  if (props.view !== 'tile') {
-    return 1
-  }
-  if (width.value < 520) {
-    return 2
-  }
-  if (width.value < 780) {
-    return 3
-  }
-  if (width.value < 1100) {
-    return 4
-  }
-  return 5
-})
+const lanes = computed(() => (props.view === 'tile' ? tileLanes(width.value) : 1))
 
 const rowCount = computed(() =>
   props.view === 'tile' ? Math.ceil(props.items.length / lanes.value) : props.items.length,
@@ -194,7 +181,7 @@ watch(
     <div class="relative min-h-0 flex-1">
       <div
         ref="parentRef"
-        class="absolute inset-0 overflow-auto"
+        class="absolute inset-0 overflow-auto scroll-stable"
         data-catalog-scroll
         tabindex="0"
         @scroll.passive="onScroll"
